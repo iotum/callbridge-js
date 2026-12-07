@@ -343,7 +343,53 @@ describe('widget', () => {
       expect(searchParams.get('events')).toBeNull();
       expect(searchParams.get('host_id')).toBe(String(42));
       expect(searchParams.get('login_token_public_key')).toBe('token');
+      expect(searchParams.get('sso_type')).toBe('CallbridgeHost');
       expect(searchParams.get('redirect_url')).toBe('/page_to_see?events=true');
+    });
+
+    it('sets "sso_type" for an explicit "CallbridgeHost" token', () => {
+      container = document.createElement('div');
+      new Widget(
+        {
+          container,
+          domain,
+          sso: { token: 'token', hostId: 42, type: 'CallbridgeHost' },
+        },
+        true,
+      );
+      const { searchParams } = new URL(
+        container.firstElementChild?.getAttribute('src')!,
+      );
+      expect(searchParams.get('sso_type')).toBe('CallbridgeHost');
+    });
+
+    it('sets "sso_type" for a "MicrosoftEntra" token', () => {
+      container = document.createElement('div');
+      new Widget(
+        {
+          container,
+          domain,
+          sso: { token: 'entra-token', hostId: 42, type: 'MicrosoftEntra' },
+        },
+        true,
+      );
+      const { pathname, searchParams } = new URL(
+        container.firstElementChild?.getAttribute('src')!,
+      );
+      expect(pathname).toBe('/auth');
+      expect(searchParams.get('login_token_public_key')).toBe('entra-token');
+      expect(searchParams.get('sso_type')).toBe('MicrosoftEntra');
+    });
+
+    it('throws for an invalid token type', () => {
+      expect(
+        () =>
+          new Widget({
+            container: document.createElement('div'),
+            domain,
+            sso: { token: 'token', hostId: 42, type: 'Bogus' as any },
+          }),
+      ).toThrow('Invalid SSO token type: Bogus');
     });
   });
 });

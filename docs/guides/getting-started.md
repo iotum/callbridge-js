@@ -15,6 +15,7 @@ This guide embeds a Callbridge meeting in your web app.
 - **Optional: Single Sign-On.** With an SSO token and host ID, the user is signed in automatically.
   Without SSO, the user signs in inside the widget.
   See [Get SSO Token and Host ID](https://github.com/iotum/iotum-samples/wiki/Get-SSO-Token-and-Host-ID-from-Postman).
+  The token is a Callbridge host SSO token by default; set `sso.type` to `'MicrosoftEntra'` to use a Microsoft Entra ID token instead.
 
 ## Install
 
