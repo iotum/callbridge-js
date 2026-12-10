@@ -1,4 +1,11 @@
 /**
+ * The type of a Single Sign-On token.
+ * - `CallbridgeHost`: a Callbridge host SSO token (default).
+ * - `MicrosoftEntra`: a Microsoft Entra ID token.
+ * @category Options
+ */
+type SsoTokenType = 'CallbridgeHost' | 'MicrosoftEntra';
+/**
  * Widget options, common to every widget.
  *
  * @example
@@ -27,13 +34,17 @@ type WidgetOptions = {
      */
     sso?: {
         /**
-         * Optional host-specific authorization token.
+         * Authorization token, required when `sso` is set.
          */
         token?: string;
         /**
-         * Optional account number of the user.
+         * Account number of the user. Required for `CallbridgeHost` and optional for `MicrosoftEntra`.
          */
         hostId?: number;
+        /**
+         * Optional type of the SSO token. Defaults to `CallbridgeHost`.
+         */
+        type?: SsoTokenType;
     };
     /**
      * Optional, options for `window.open` when `container` is `window`. @see [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/open).
@@ -141,7 +152,8 @@ declare class Widget<T extends EventMap | WidgetEvents> implements WidgetEventEm
      * @param autoLoad Whether to load the widget immediately. Used by subclasses.
      * @throws {Error}
      *   - "Unable to locate the container element" when `container` cannot be found.
-     *   - "Missing SSO parameters" when `sso` is set without both `token` and `hostId`.
+     *   - "Missing SSO parameters" when `sso` is set without `token`, or a Callbridge host token has no `hostId`.
+     *   - "Invalid SSO token type" when `sso.type` is not a valid {@link SsoTokenType}.
      */
     constructor({ container, domain, sso, target: { name, features, checkExisting }, }: WidgetOptions, autoLoad?: boolean);
     /**
@@ -1013,4 +1025,4 @@ declare class Livestream extends Widget<WidgetEvents & LivestreamEvents> {
 }
 
 export { Dashboard, LayoutOption, Livestream, Meeting, MeetingAction, Room, ScheduleAction, SearchContentType, Service, Widget };
-export type { AudioSettings, ChatRoom, DashboardEvents, EventKey, EventMap, Listener, LivestreamEvents, LivestreamOptions, MeetingOptions, RoomEvents, ScheduleOptions, SearchOptions, ServiceOptions, WidgetEvents, WidgetOptions };
+export type { AudioSettings, ChatRoom, DashboardEvents, EventKey, EventMap, Listener, LivestreamEvents, LivestreamOptions, MeetingOptions, RoomEvents, ScheduleOptions, SearchOptions, ServiceOptions, SsoTokenType, WidgetEvents, WidgetOptions };
