@@ -85,7 +85,7 @@ function MeetingRoom({ domain, token, hostId, accessCode }) {
 | Error                                             | Cause                                                                 |
 | ------------------------------------------------- | --------------------------------------------------------------------- |
 | `Unable to locate the container element` (thrown) | The `container` selector does not match an element.                   |
-| `Missing SSO parameters` (thrown)                 | `sso` is set without both `token` and `hostId`.                       |
+| `Missing SSO parameters` (thrown)                 | `sso.token` is missing, or `hostId` is missing for the default or explicit `CallbridgeHost` type. |
 | `Invalid SSO token type` (thrown)                 | `sso.type` is not `CallbridgeHost` or `MicrosoftEntra`.               |
 | `widget.ERROR` event                              | The widget could not be loaded or opened, e.g. a pop-up is blocked.   |
 | `dashboard.SESSION_EXPIRED` event                 | The user's session has expired. Create a new widget to sign in again. |

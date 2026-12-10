@@ -47,11 +47,11 @@ export type WidgetOptions = {
    */
   sso?: {
     /**
-     * Optional host-specific authorization token.
+     * Authorization token, required when `sso` is set.
      */
     token?: string;
     /**
-     * Optional account number of the user.
+     * Account number of the user. Required for `CallbridgeHost` and optional for `MicrosoftEntra`.
      */
     hostId?: number;
     /**
@@ -259,7 +259,7 @@ export default class Widget<
    * @param autoLoad Whether to load the widget immediately. Used by subclasses.
    * @throws {Error}
    *   - "Unable to locate the container element" when `container` cannot be found.
-   *   - "Missing SSO parameters" when `sso` is set without both `token` and `hostId`.
+   *   - "Missing SSO parameters" when `sso` is set without `token`, or a Callbridge host token has no `hostId`.
    *   - "Invalid SSO token type" when `sso.type` is not a valid {@link SsoTokenType}.
    */
   constructor(
@@ -289,7 +289,7 @@ export default class Widget<
     this._url = new URL(`https://${domain}`);
     if (sso) {
       const { hostId, token, type = 'CallbridgeHost' } = sso;
-      if (!hostId || !token) {
+      if (!token || (type === 'CallbridgeHost' && !hostId)) {
         throw new Error('Missing SSO parameters');
       }
       if (!SSO_TOKEN_TYPES.includes(type)) {
@@ -297,7 +297,9 @@ export default class Widget<
       }
 
       this._url.pathname = AUTH_PATH;
-      this._url.searchParams.set('host_id', String(hostId));
+      if (hostId) {
+        this._url.searchParams.set('host_id', String(hostId));
+      }
       this._url.searchParams.set('login_token_public_key', token);
       this._url.searchParams.set('sso_type', type);
     }

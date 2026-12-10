@@ -363,13 +363,13 @@ describe('widget', () => {
       expect(searchParams.get('sso_type')).toBe('CallbridgeHost');
     });
 
-    it('sets "sso_type" for a "MicrosoftEntra" token', () => {
+    it('loads a "MicrosoftEntra" token without a host ID', () => {
       container = document.createElement('div');
       new Widget(
         {
           container,
           domain,
-          sso: { token: 'entra-token', hostId: 42, type: 'MicrosoftEntra' },
+          sso: { token: 'entra-token', type: 'MicrosoftEntra' },
         },
         true,
       );
@@ -377,8 +377,24 @@ describe('widget', () => {
         container.firstElementChild?.getAttribute('src')!,
       );
       expect(pathname).toBe('/auth');
+      expect(searchParams.has('host_id')).toBe(false);
       expect(searchParams.get('login_token_public_key')).toBe('entra-token');
       expect(searchParams.get('sso_type')).toBe('MicrosoftEntra');
+    });
+
+    it.each([
+      { token: 'token' },
+      { token: 'token', type: 'CallbridgeHost' as const },
+      { type: 'MicrosoftEntra' as const },
+    ])('throws for missing parameters in %o', (sso) => {
+      expect(
+        () =>
+          new Widget({
+            container: document.createElement('div'),
+            domain,
+            sso,
+          }),
+      ).toThrow('Missing SSO parameters');
     });
 
     it('throws for an invalid token type', () => {
