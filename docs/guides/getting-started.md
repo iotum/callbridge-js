@@ -12,9 +12,10 @@ This guide embeds a Callbridge meeting in your web app.
 - **A Callbridge domain**, e.g. `your-company.callbridge.com`.
 - **HTTPS.** Your app must be served over HTTPS for the widget to work, including during development.
 - **An allowed host.** Your app's domain must be on the allowed list of your Callbridge domain to embed the widget.
-- **Optional: Single Sign-On.** With an SSO token and host ID, the user is signed in automatically.
+- **Optional: Single Sign-On.** With an SSO token, the user is signed in automatically.
   Without SSO, the user signs in inside the widget.
-  See [Get SSO Token and Host ID](https://github.com/iotum/iotum-samples/wiki/Get-SSO-Token-and-Host-ID-from-Postman).
+  The default `CallbridgeHost` token type also requires a [Callbridge host ID](https://github.com/iotum/iotum-samples/wiki/Get-SSO-Token-and-Host-ID-from-Postman).
+  To use a Microsoft Entra ID token, set `sso.type` to `'MicrosoftEntra'`; `sso.hostId` can be omitted.
 
 ## Install
 

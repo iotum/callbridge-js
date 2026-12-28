@@ -22,6 +22,7 @@
 export {
   default as Widget,
   type WidgetOptions,
+  type SsoTokenType,
   type WidgetEvents,
   type EventMap,
   type EventKey,

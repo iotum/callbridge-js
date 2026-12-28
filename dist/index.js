@@ -38,6 +38,10 @@ var import_events = require("events");
 var PING = "_ping";
 var PONG = "_pong";
 var AUTH_PATH = "/auth";
+var SSO_TOKEN_TYPES = [
+  "CallbridgeHost",
+  "MicrosoftEntra"
+];
 var FramePermissionsPolicy = [
   "camera",
   "microphone",
@@ -93,7 +97,8 @@ var Widget = class {
    * @param autoLoad Whether to load the widget immediately. Used by subclasses.
    * @throws {Error}
    *   - "Unable to locate the container element" when `container` cannot be found.
-   *   - "Missing SSO parameters" when `sso` is set without both `token` and `hostId`.
+   *   - "Missing SSO parameters" when `sso` is set without `token`, or a Callbridge host token has no `hostId`.
+   *   - "Invalid SSO token type" when `sso.type` is not a valid {@link SsoTokenType}.
    */
   constructor({
     container,
@@ -233,13 +238,19 @@ var Widget = class {
     }
     this._url = new URL(`https://${domain}`);
     if (sso) {
-      const { hostId, token } = sso;
-      if (!hostId || !token) {
+      const { hostId, token, type = "CallbridgeHost" } = sso;
+      if (!token || type === "CallbridgeHost" && !hostId) {
         throw new Error("Missing SSO parameters");
       }
+      if (!SSO_TOKEN_TYPES.includes(type)) {
+        throw new Error(`Invalid SSO token type: ${type}`);
+      }
       this._url.pathname = AUTH_PATH;
-      this._url.searchParams.set("host_id", String(hostId));
+      if (hostId) {
+        this._url.searchParams.set("host_id", String(hostId));
+      }
       this._url.searchParams.set("login_token_public_key", token);
+      this._url.searchParams.set("sso_type", type);
     }
     window.addEventListener("message", this._processEvent);
     if (this._container === window) {

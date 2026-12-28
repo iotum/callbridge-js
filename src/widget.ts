@@ -6,6 +6,19 @@ const PONG = '_pong';
 const AUTH_PATH = '/auth';
 
 /**
+ * The type of a Single Sign-On token.
+ * - `CallbridgeHost`: a Callbridge host SSO token (default).
+ * - `MicrosoftEntra`: a Microsoft Entra ID token.
+ * @category Options
+ */
+export type SsoTokenType = 'CallbridgeHost' | 'MicrosoftEntra';
+
+const SSO_TOKEN_TYPES: readonly SsoTokenType[] = [
+  'CallbridgeHost',
+  'MicrosoftEntra',
+];
+
+/**
  * Widget options, common to every widget.
  *
  * @example
@@ -34,13 +47,17 @@ export type WidgetOptions = {
    */
   sso?: {
     /**
-     * Optional host-specific authorization token.
+     * Authorization token, required when `sso` is set.
      */
     token?: string;
     /**
-     * Optional account number of the user.
+     * Account number of the user. Required for `CallbridgeHost` and optional for `MicrosoftEntra`.
      */
     hostId?: number;
+    /**
+     * Optional type of the SSO token. Defaults to `CallbridgeHost`.
+     */
+    type?: SsoTokenType;
   };
   /**
    * Optional, options for `window.open` when `container` is `window`. @see [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/open).
@@ -242,7 +259,8 @@ export default class Widget<
    * @param autoLoad Whether to load the widget immediately. Used by subclasses.
    * @throws {Error}
    *   - "Unable to locate the container element" when `container` cannot be found.
-   *   - "Missing SSO parameters" when `sso` is set without both `token` and `hostId`.
+   *   - "Missing SSO parameters" when `sso` is set without `token`, or a Callbridge host token has no `hostId`.
+   *   - "Invalid SSO token type" when `sso.type` is not a valid {@link SsoTokenType}.
    */
   constructor(
     {
@@ -270,14 +288,20 @@ export default class Widget<
 
     this._url = new URL(`https://${domain}`);
     if (sso) {
-      const { hostId, token } = sso;
-      if (!hostId || !token) {
+      const { hostId, token, type = 'CallbridgeHost' } = sso;
+      if (!token || (type === 'CallbridgeHost' && !hostId)) {
         throw new Error('Missing SSO parameters');
+      }
+      if (!SSO_TOKEN_TYPES.includes(type)) {
+        throw new Error(`Invalid SSO token type: ${type}`);
       }
 
       this._url.pathname = AUTH_PATH;
-      this._url.searchParams.set('host_id', String(hostId));
+      if (hostId) {
+        this._url.searchParams.set('host_id', String(hostId));
+      }
       this._url.searchParams.set('login_token_public_key', token);
+      this._url.searchParams.set('sso_type', type);
     }
 
     window.addEventListener('message', this._processEvent);
